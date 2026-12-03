@@ -1,0 +1,101 @@
+(define-library (myapp base)
+
+    (export
+        *root-dir*
+        atom?
+        flatten
+        alist-ref
+        alist-refs
+        read-all-from-file
+        read-all-from-port
+    )
+
+    (import
+        (scheme base)
+        (scheme process-context)
+        (scheme read)
+        (srfi 1)
+        (srfi 28)
+    )
+
+    (begin
+
+        (define %get-environment-variable
+            (lambda (name)
+                (let ((value (get-environment-variable name)))
+                    (cond
+                        (value
+                            value)
+                        (else
+                            (error
+                                (format
+                                    "environment variable ~s is not set.~%"
+                                    name)))))))
+
+        (define *root-dir*
+            (%get-environment-variable "ROOT_DIR"))
+
+        (define error
+            (lambda x
+                (write x)
+                (newline)))
+
+        (define atom?
+            (lambda (x)
+                (and
+                    (not (null? x))
+                    (not (pair? x)))))
+
+        (define flatten
+            (lambda (xs)
+                (cond
+                    ((null? xs)
+                        '())
+                    ((atom? (car xs))
+                        (cons
+                            (car xs)
+                            (flatten (cdr xs))))
+                    (else
+                        (append
+                            (flatten (car xs))
+                            (flatten (cdr xs)))))))
+
+        (define alist-ref
+            (lambda (alist key entry->value)
+                (let ((entry (assoc key alist)))
+                    (cond
+                        (entry
+                            (entry->value entry))
+                        (else
+                            #f)))))
+
+        (define alist-refs
+            (lambda (alist key entry->value)
+                (map
+                    entry->value
+                    (filter
+                        (lambda (entry)
+                            (equal? (car entry) key))
+                        alist))))
+
+        (define read-all-from-file
+            (lambda (file-path)
+                (call-with-input-file file-path read-all-from-port)))
+
+        (define read-all-from-port
+            (lambda (port)
+                (define accumulate
+                    (lambda (port datum-list)
+                        (let ((datum (read port)))
+                            (cond
+                                ((eof-object? datum)
+                                    (reverse datum-list))
+                                (else
+                                    (accumulate
+                                        port
+                                        (cons datum datum-list)))))))
+                (accumulate port '())))
+
+    )
+)
+
