@@ -1,0 +1,3 @@
+[submodule "external/srfi-common"]
+	path = external/srfi-common
+	url = https://github.com/scheme-requests-for-implementation/srfi-common.git
