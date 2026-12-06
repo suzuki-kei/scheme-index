@@ -44,7 +44,7 @@
             (mapping->list mapping))))
 
 (define mapping-comparator
-    (make-comparator mapping?  mapping=?  #f mapping-hash))
+    (make-comparator mapping? mapping=? #f mapping-hash))
 
 (define definitions->mappings
     (lambda (definitions)
