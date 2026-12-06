@@ -4,6 +4,8 @@
     (scheme write)
     (srfi 1)
     (srfi 28)
+    (srfi 128)
+    (myapp base)
     (myapp scheme-index)
 )
 
@@ -21,29 +23,34 @@
     (library mapping->library)
     (identifier mapping->identifier))
 
-(define equal-mapping?
-    (lambda (mapping1 mapping2)
-        (every
-            (lambda (proc)
-                (equal?
-                    (proc mapping1)
-                    (proc mapping2)))
+(define mapping->list
+    (lambda (mapping)
+        (map
+            (lambda (getter)
+                (getter mapping))
             (list
                 mapping->library
                 mapping->identifier))))
 
-(define mapping->list
+(define mapping=?
+    (lambda (mapping1 mapping2)
+        (equal?
+            (mapping->list mapping1)
+            (mapping->list mapping2))))
+
+(define mapping-hash
     (lambda (mapping)
-        (list
-            (mapping->library mapping)
-            (mapping->identifier mapping))))
+        (default-hash
+            (mapping->list mapping))))
+
+(define mapping-comparator
+    (make-comparator mapping?  mapping=?  #f mapping-hash))
 
 (define definitions->mappings
     (lambda (definitions)
-       ; TODO delete-duplicates を入れると非常に遅くなった
-       (delete-duplicates
-            (map definition->mapping definitions)
-            equal-mapping?)))
+       (unique
+            mapping-comparator
+            (map definition->mapping definitions))))
 
 (define definition->mapping
     (lambda (definition)

@@ -4,6 +4,7 @@
         *root-dir*
         atom?
         flatten
+        unique
         alist-ref
         alist-refs
         read-all-from-file
@@ -16,6 +17,8 @@
         (scheme read)
         (srfi 1)
         (srfi 28)
+        (srfi 113)
+        (srfi 128)
     )
 
     (begin
@@ -59,6 +62,28 @@
                         (append
                             (flatten (car xs))
                             (flatten (cdr xs)))))))
+
+        (define unique
+            (lambda (comparator xs)
+                (define folder
+                    (lambda (x accumulator)
+                        (let ((set (car accumulator))
+                              (uniqued (cdr accumulator)))
+                            (cond
+                                ((set-contains? set x)
+                                    accumulator)
+                                (else
+                                    (cons
+                                        (set-adjoin set x)
+                                        (cons x uniqued)))))))
+                (reverse
+                    (cdr
+                        (fold
+                            folder
+                            (cons
+                                (set comparator)
+                                '())
+                            xs)))))
 
         (define alist-ref
             (lambda (alist key entry->value)
