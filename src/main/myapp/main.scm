@@ -3,7 +3,6 @@
     (scheme process-context)
     (scheme write)
     (srfi 28)
-    (myapp base)
     (myapp scheme-index))
 
 (define main
