@@ -1,164 +1,185 @@
 (define-library (myapp scheme-index)
 
     (export
-        load-srfi-index
-        load-definitions
-        srfi-index-item?
-        srfi-index-item->number
-        srfi-index-item->status
-        srfi-index-item->title
-        srfi-index-item->authors
-        srfi-index-item->library-name
-        srfi-index-item->see-also
-        srfi-index-item->keywords
-        srfi-index-item->draft-date
-        srfi-index-item->done-date
-        srfi-index-item->string
-        definition?
-        definition->signature
-        definition->fragment
-        definition->source
-        definition->kind
-        definition->identifier
-        definition->string
+        make-scheme-library
+        scheme-library->name
+        scheme-library->title
+        scheme-library=?
+        scheme-library->hash
+        scheme-library->list
+        scheme-library->string
+        scheme-library-comparator
+        load-scheme-library-index
+        make-scheme-library-item
+        scheme-library-item->library
+        scheme-library-item->name
+        scheme-library-item->signature
+        scheme-library-item=?
+        scheme-library-item->hash
+        scheme-library-item->list
+        scheme-library-item->string
+        scheme-library-item-comparator
+        load-scheme-library-item-index
     )
 
     (import
         (scheme base)
-        (scheme file)
         (srfi 28)
+        (srfi 128)
         (myapp base)
+        (prefix
+            (myapp scheme-index srfi-index)
+            srfi-index:)
+        (prefix
+            (myapp scheme-index r7rs-small-index)
+            r7rs-small-index:)
     )
 
     (begin
 
-        (define-record-type <srfi-index-item>
-            (make-srfi-index-item
-                number
-                status
-                title
-                authors
-                library-name
-                see-also
-                keywords
-                draft-date
-                done-date)
-            srfi-index-item?
-            (number srfi-index-item->number)
-            (status srfi-index-item->status)
-            (title srfi-index-item->title)
-            (authors srfi-index-item->authors)
-            (library-name srfi-index-item->library-name)
-            (see-also srfi-index-item->see-also)
-            (keywords srfi-index-item->keywords)
-            (draft-date srfi-index-item->draft-date)
-            (done-date srfi-index-item->done-date))
+        ;;
+        ;; Scheme ライブラリを表すレコード型.
+        ;;
+        ;; Fields:
+        ;;     name: 
+        ;;         ライブラリ名.
+        ;;         例: "(scheme base)"
+        ;;         例: "(srfi 1)"
+        ;;     title:
+        ;;         ライブラリのタイトル.
+        ;;         例: "List Library" (SRFI-1 の場合)
+        ;;
+        (define-record-type <scheme-library>
+            (make-scheme-library name title)
+            scheme-library?
+            (name scheme-library->name)
+            (title scheme-library->title))
 
-        (define srfi-index-item->string
-            (lambda (item)
-                (define template
-                    (string-append
-                        "#<srfi-index-item"
-                        " number:~s"
-                        " status:~s"
-                        " title:~s"
-                        " authors:~s"
-                        " library-name:~s"
-                        " see-also:~s"
-                        " keywords:~s"
-                        " draft-date:~s"
-                        " done-date:~s"
-                        ">"))
+        (define scheme-library=?
+            (lambda (library1 library2)
+                (equal?
+                    (scheme-library->list library1)
+                    (scheme-library->list library2))))
+
+        (define scheme-library->hash
+            (lambda (library)
+                (default-hash
+                    (scheme-library->list library))))
+
+        (define scheme-library->list
+            (lambda (library)
+                (list
+                    (scheme-library->name library)
+                    (scheme-library->title library))))
+
+        (define scheme-library->string
+            (lambda (library)
                 (format
-                    template
-                    (srfi-index-item->number item)
-                    (srfi-index-item->status item)
-                    (srfi-index-item->title item)
-                    (srfi-index-item->authors item)
-                    (srfi-index-item->library-name item)
-                    (srfi-index-item->see-also item)
-                    (srfi-index-item->keywords item)
-                    (srfi-index-item->draft-date item)
-                    (srfi-index-item->done-date item))))
+                    "#<scheme-library name:~s title:~s>"
+                    (scheme-library->name library)
+                    (scheme-library->title library))))
 
-        (define load-srfi-index
+        (define scheme-library-comparator
+            (make-comparator
+                scheme-library?
+                scheme-library=?
+                #f
+                scheme-library->hash))
+
+        (define load-scheme-library-index
             (lambda ()
-                (define file-path
-                    (format "~a/external/srfi-common/admin/srfi-data.scm" *root-dir*))
-                (map
-                    %datum->srfi-index-item
-                    (call-with-input-file file-path read-all-from-port))))
-
-        (define %datum->srfi-index-item
-            (lambda (datum)
-                (make-srfi-index-item
-                    (alist-ref datum 'number cadr)
-                    (alist-ref datum 'status cadr)
-                    (alist-ref datum 'title cadr)
-                    (alist-refs datum 'author cdr)
-                    (alist-ref datum 'library-name cadr)
-                    (alist-ref datum 'see-also cdr)
-                    (alist-ref datum 'keywords cdr)
-                    (alist-ref datum 'draft-date cadr)
-                    (alist-ref datum 'done-date cadr))))
-
-        (define-record-type <definition>
-            (make-definition
-                signature
-                fragment
-                source
-                kind)
-            definition?
-            (signature definition->signature)
-            (fragment definition->fragment)
-            (source definition->source)
-            (kind definition->kind))
-
-        (define definition->identifier
-            (lambda (definition)
-                (let ((signature (definition->signature definition)))
-                    (cond
-                        ((atom? (car signature))
-                            (car signature))
-                        (else
-                            (caar signature))))))
-
-        (define definition->string
-            (lambda (definition)
-                (define template
-                    (string-append
-                        "#<definition"
-                        " signature:~s"
-                        " fragment:~s"
-                        " source:~s"
-                        " kind:~s"
-                        ">"))
-                (format
-                    template
-                    (definition->signature definition)
-                    (definition->fragment definition)
-                    (definition->source definition)
-                    (definition->kind definition))))
-
-        (define load-definitions
-            (lambda ()
-                (define file-path
-                    (format "~a/external/srfi-common/index/signatures.scm" *root-dir*))
-                (flatten
+                (define r7rs-small-libraries
                     (map
-                        %datum->definition
-                        (call-with-input-file file-path read-all-from-port)))))
+                        (lambda (item)
+                            (make-scheme-library
+                                (format
+                                    "(scheme ~a)"
+                                    (r7rs-small-index:r7rs-small-library->name item))
+                                (r7rs-small-index:r7rs-small-library->title item)))
+                        (r7rs-small-index:load-r7rs-small-library-index)))
+                (define srfi-libraries
+                    (map
+                        (lambda (item)
+                            (make-scheme-library
+                                (format
+                                    "(srfi ~a)"
+                                    (srfi-index:srfi-library->number item))
+                                (srfi-index:srfi-library->title item)))
+                        (srfi-index:load-srfi-library-index)))
+                (unique
+                    scheme-library-comparator
+                    (append r7rs-small-libraries srfi-libraries))))
 
-        (define %datum->definition
-            (lambda (datum)
-                (map
-                    (lambda (signature)
-                        (make-definition
-                            signature
-                            (alist-ref datum 'fragment cadr)
-                            (alist-ref datum 'source cadr)
-                            (alist-ref datum 'kind cadr)))
-                    (alist-refs datum 'signature cdr))))
+        ;;
+        ;; Scheme ライブラリが提供する識別子を表すレコード型.
+        ;;
+        ;; Fields:
+        ;;     library: 識別子を提供しているライブラリ (例: "(srfi 1)")
+        ;;     name: 識別子の名前 (例: "iota")
+        ;;     signature: TODO
+        ;;
+        (define-record-type <scheme-library-item>
+            (make-scheme-library-item library name signature)
+            scheme-library-item?
+            (library scheme-library-item->library)
+            (name scheme-library-item->name)
+            (signature scheme-library-item->signature))
+
+        (define scheme-library-item=?
+            (lambda (item1 item2)
+                (equal?
+                    (scheme-library-item->list item1)
+                    (scheme-library-item->list item2))))
+
+        (define scheme-library-item->hash
+            (lambda (item)
+                (default-hash
+                    (scheme-library-item->list item))))
+
+        (define scheme-library-item->list
+            (lambda (item)
+                (list
+                    (scheme-library-item->library item)
+                    (scheme-library-item->name item)
+                    (scheme-library-item->signature item))))
+
+        (define scheme-library-item->string
+            (lambda (item)
+                (format
+                    "#<scheme-library-item library:~s name:~s signature:~s>"
+                    (scheme-library-item->library item)
+                    (scheme-library-item->name item)
+                    (scheme-library-item->signature item))))
+
+        (define scheme-library-item-comparator
+            (make-comparator
+                scheme-library-item?
+                scheme-library-item=?
+                #f
+                scheme-library-item->hash))
+
+        (define load-scheme-library-item-index
+            (lambda ()
+                (define r7rs-small-library-items
+                    (map
+                        (lambda (item)
+                            (make-scheme-library-item
+                                (r7rs-small-index:r7rs-small-library-item->library item)
+                                (r7rs-small-index:r7rs-small-library-item->name item)
+                                ; TODO シグネチャの情報を追加する.
+                                '()))
+                        (r7rs-small-index:load-r7rs-small-library-item-index)))
+                (define srfi-library-items
+                    (map
+                        (lambda (item)
+                            (make-scheme-library-item
+                                (srfi-index:srfi-library-item->source item)
+                                (srfi-index:srfi-library-item->name item)
+                                (srfi-index:srfi-library-item->signature item)))
+                        (srfi-index:load-srfi-library-item-index)))
+                (unique
+                    scheme-library-item-comparator
+                    (append r7rs-small-library-items srfi-library-items))))
 
     )
 )

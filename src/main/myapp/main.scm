@@ -2,69 +2,38 @@
     (scheme base)
     (scheme process-context)
     (scheme write)
-    (srfi 1)
     (srfi 28)
-    (srfi 128)
     (myapp base)
-    (myapp scheme-index)
-)
+    (myapp scheme-index))
 
 (define main
     (lambda ()
-        (let* ((srfi-index (load-srfi-index))
-               (definitions (load-definitions))
-               (mappings (definitions->mappings definitions)))
-            (for-each print-mapping mappings))
+        (print-library-index)
+        (print-library-item-index)
         0))
 
-(define-record-type <mapping>
-    (make-mapping library identifier)
-    mapping?
-    (library mapping->library)
-    (identifier mapping->identifier))
+(define print-library-index
+    (lambda ()
+        (for-each
+            (lambda (library)
+                (display
+                    (format
+                        "~a ~a~%"
+                        (scheme-library->name library)
+                        (scheme-library->title library))))
+            (load-scheme-library-index))))
 
-(define mapping->list
-    (lambda (mapping)
-        (map
-            (lambda (getter)
-                (getter mapping))
-            (list
-                mapping->library
-                mapping->identifier))))
-
-(define mapping=?
-    (lambda (mapping1 mapping2)
-        (equal?
-            (mapping->list mapping1)
-            (mapping->list mapping2))))
-
-(define mapping-hash
-    (lambda (mapping)
-        (default-hash
-            (mapping->list mapping))))
-
-(define mapping-comparator
-    (make-comparator mapping? mapping=? #f mapping-hash))
-
-(define definitions->mappings
-    (lambda (definitions)
-       (unique
-            mapping-comparator
-            (map definition->mapping definitions))))
-
-(define definition->mapping
-    (lambda (definition)
-        (make-mapping
-            (definition->source definition)
-            (definition->identifier definition))))
-
-(define print-mapping
-    (lambda (mapping)
-        (display
-            (format
-                "~s ~s~%"
-                (mapping->identifier mapping)
-                (mapping->library mapping)))))
+(define print-library-item-index
+    (lambda ()
+        (for-each
+            (lambda (item)
+                (display
+                    (format
+                        "~a ~a ~a~%"
+                        (scheme-library-item->library item)
+                        (scheme-library-item->name item)
+                        (scheme-library-item->signature item))))
+            (load-scheme-library-item-index))))
 
 (exit
     (main))
