@@ -13,7 +13,7 @@
         r7rs-small-library-item->name
         r7rs-small-library-item->string
         load-r7rs-small-library-item-index
-        )
+    )
 
     (import
         (scheme base)
@@ -99,7 +99,7 @@
                     (let ((library (alist-ref datum 'name cdr)))
                         (lambda (name)
                             (make-r7rs-small-library-item
-                                library
+                                (format "(scheme ~a)" library)
                                 name)))
                     (alist-ref datum 'items cdr))))
 

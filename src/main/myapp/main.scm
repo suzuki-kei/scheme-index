@@ -2,6 +2,8 @@
     (scheme base)
     (scheme process-context)
     (scheme write)
+    (srfi 1)
+    (srfi 13)
     (srfi 28)
     (myapp base)
     (myapp options)
@@ -15,7 +17,7 @@
                     (print-usage))
                 ((options->list? options)
                     (list-by-keyword
-                        (options->list-keyword options)))
+                        (get-list-keyword options)))
                 ((options->generate-imports? options)
                     (generate-imports
                         (options->generate-imports-input-file options)))
@@ -30,6 +32,15 @@
         (string->options
             (cdr (command-line)))))
 
+(define get-list-keyword
+    (lambda (options)
+        (let ((keyword (options->list-keyword options)))
+            (cond
+                ((equal? keyword #f)
+                    "")
+                (else
+                    keyword)))))
+
 (define print-usage
     (lambda ()
         (define file-path
@@ -38,10 +49,24 @@
             (load-text-from-file file-path))
         (newline)))
 
+; TODO 重複を排除してから表示する
+; TODO 完全一致したものを優先して表示する
 (define list-by-keyword
     (lambda (keyword)
-        (display "list: Not implemented")
-        (newline)))
+        (for-each
+            (lambda (item)
+                (display
+                    (format
+                        "~a (import ~a)~%"
+                        (scheme-library-item->name item)
+                        (scheme-library-item->library item))))
+            (filter
+                (lambda (item)
+                    (let ((name (scheme-library-item->name item)))
+                        (string-contains
+                            (symbol->string name)
+                            keyword)))
+                (load-scheme-library-item-index)))))
 
 (define generate-imports
     (lambda (input-file)

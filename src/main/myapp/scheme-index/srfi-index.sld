@@ -128,6 +128,8 @@
                     (cond
                         ((list? (car signature))
                             (caar signature))
+                        ((pair? (car signature))
+                            (caar signature))
                         (else
                             (car signature))))))
 
