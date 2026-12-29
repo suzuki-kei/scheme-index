@@ -92,7 +92,7 @@
                     (format "~a/external/srfi-common/admin/srfi-data.scm" *root-dir*))
                 (map
                     %datum->srfi-library
-                    (call-with-input-file file-path read-all-from-port))))
+                    (read-all-from-file file-path))))
 
         (define %datum->srfi-library
             (lambda (datum)
@@ -155,7 +155,7 @@
                 (flatten
                     (map
                         %datum->srfi-library-item
-                        (call-with-input-file file-path read-all-from-port)))))
+                        (read-all-from-file file-path)))))
 
         (define %datum->srfi-library-item
             (lambda (datum)

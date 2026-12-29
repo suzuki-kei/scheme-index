@@ -52,7 +52,7 @@
                     (format "~a/src/main/myapp/scheme-index/r7rs-small-index.data" *root-dir*))
                 (map
                     %datum->library
-                    (call-with-input-file file-path read-all-from-port))))
+                    (read-all-from-file file-path))))
 
         (define %datum->library
             (lambda (datum)
@@ -91,7 +91,7 @@
                 (flatten
                     (map
                         %datum->library-items
-                        (call-with-input-file file-path read-all-from-port)))))
+                        (read-all-from-file file-path)))))
 
         (define %datum->library-items
             (lambda (datum)
