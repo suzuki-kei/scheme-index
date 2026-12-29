@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+set -eu -o pipefail
+
+declare -r ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")"/.. && pwd)"
+
+function main
+{
+    (
+        export ROOT_DIR
+        gosh -r7 -I"${ROOT_DIR}/src/main" "${ROOT_DIR}/src/main/myapp/main.scm" "$@"
+    )
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+    main "$@"
+fi
+

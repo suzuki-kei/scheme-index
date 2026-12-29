@@ -7,6 +7,8 @@
         unique
         alist-ref
         alist-refs
+        load-text-from-file
+        load-text-from-port
         read-all-from-file
         read-all-from-port
     )
@@ -17,6 +19,7 @@
         (scheme process-context)
         (scheme read)
         (srfi 1)
+        (srfi 13)
         (srfi 28)
         (srfi 113)
         (srfi 128)
@@ -103,6 +106,26 @@
                         (lambda (entry)
                             (equal? (car entry) key))
                         alist))))
+
+        (define load-text-from-file
+            (lambda (file-path)
+                (call-with-input-file file-path load-text-from-port)))
+
+        (define load-text-from-port
+            (lambda (port)
+                (define accumulate
+                    (lambda (port lines)
+                        (let ((line (read-line port)))
+                            (cond
+                                ((eof-object? line)
+                                    (string-join
+                                        (reverse lines)
+                                        "\n"))
+                                (else
+                                    (accumulate
+                                        port
+                                        (cons line lines)))))))
+                (accumulate port '())))
 
         (define read-all-from-file
             (lambda (file-path)

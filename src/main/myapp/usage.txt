@@ -1,0 +1,31 @@
+NAME
+    scheme-index - scheme library index
+
+SYNOPSIS
+    scheme-index [OPTION...]
+
+DESCRIPTION
+    Scheme の識別子から import する必要があるライブラリを検索します.
+
+    オプションが省略された場合は --list が省略されたものとして動作します.
+    つまり, 以下は同じ動作をします:
+
+        scheme-index [KEYWORD]
+        scheme-index --list [KEYWORD]
+
+OPTIONS
+    -h, --help
+        ヘルプメッセージを表示します.
+
+    -l [KEYWORD], --list [KEYWORD]
+        KEYWORD に部分一致する識別子の一覧を表示します.
+        KEYWORD を省略した場合は全ての識別子の一覧を表示します.
+
+    -g [FILE], --generate-imports [FILE]
+        Scheme コードをファイルまたは標準入力から読み取り,
+        その中に含まれる識別子を使うために必要な import 文を生成します.
+
+EXIT STATUS
+    処理に成功した場合は 0.
+    処理に失敗した場合は 0 以外.
+

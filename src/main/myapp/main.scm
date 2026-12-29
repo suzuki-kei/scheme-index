@@ -3,13 +3,50 @@
     (scheme process-context)
     (scheme write)
     (srfi 28)
+    (myapp base)
+    (myapp options)
     (myapp scheme-index))
 
 (define main
     (lambda ()
-        (print-library-index)
-        (print-library-item-index)
+        (let ((options (get-options)))
+            (cond
+                ((options->help? options)
+                    (print-usage))
+                ((options->list? options)
+                    (list-by-keyword
+                        (options->list-keyword options)))
+                ((options->generate-imports? options)
+                    (generate-imports
+                        (options->generate-imports-input-file options)))
+                (else
+                    (error "Bug"))))
+        #;(print-library-index)
+        #;(print-library-item-index)
         0))
+
+(define get-options
+    (lambda ()
+        (string->options
+            (cdr (command-line)))))
+
+(define print-usage
+    (lambda ()
+        (define file-path
+            (format "~a/src/main/myapp/usage.txt" *root-dir*))
+        (display
+            (load-text-from-file file-path))
+        (newline)))
+
+(define list-by-keyword
+    (lambda (keyword)
+        (display "list: Not implemented")
+        (newline)))
+
+(define generate-imports
+    (lambda (input-file)
+        (display "generate-imports: Not implemented")
+        (newline)))
 
 (define print-library-index
     (lambda ()
