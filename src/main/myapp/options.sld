@@ -121,8 +121,7 @@
                         ; seeds
                         (make-options #f #f #f #f #f)
                         #f)
-                    options
-                    )))
+                    options)))
 
     )
 )
