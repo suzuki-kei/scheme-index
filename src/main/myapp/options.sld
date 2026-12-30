@@ -43,19 +43,19 @@
             options?
             (help?
                 options->help?
-                set-options-help!)
+                %set-options-help!)
             (list?
                 options->list?
-                set-options-list!)
+                %set-options-list!)
             (list-keyword
                 options->list-keyword
-                set-options-list-keyword!)
+                %set-options-list-keyword!)
             (generate-imports?
                 options->generate-imports?
-                set-options-generate-imports!)
+                %set-options-generate-imports!)
             (generate-imports-input-file
                 options->generate-imports-input-file
-                set-options-generate-imports-input-file!))
+                %set-options-generate-imports-input-file!))
 
         (define options->string
             (lambda (options)
@@ -89,17 +89,17 @@
                         (list
                             (option '(#\h "help") #f #f
                                 (lambda (opt name arg options previous-name)
-                                    (set-options-help! options #t)
+                                    (%set-options-help! options #t)
                                     (values options name)))
                             (option '(#\l "list") #f #t
                                 (lambda (opt name arg options previous-name)
-                                    (set-options-list! options #t)
-                                    (set-options-list-keyword! options arg)
+                                    (%set-options-list! options #t)
+                                    (%set-options-list-keyword! options arg)
                                     (values options name)))
                             (option '(#\g "generate-imports") #f #t
                                 (lambda (opt name arg options previous-name)
-                                    (set-options-generate-imports! options #t)
-                                    (set-options-generate-imports-input-file! options arg)
+                                    (%set-options-generate-imports! options #t)
+                                    (%set-options-generate-imports-input-file! options arg)
                                     (values options name))))
                         ; unrecognized-option-proc
                         (lambda (opt name arg options previous-name)
@@ -108,13 +108,13 @@
                         (lambda (arg options previous-name)
                             (cond
                                 ((equal? previous-name #\l)
-                                    (set-options-list-keyword! options arg))
+                                    (%set-options-list-keyword! options arg))
                                 ((equal? previous-name "list")
-                                    (set-options-list-keyword! options arg))
+                                    (%set-options-list-keyword! options arg))
                                 ((equal? previous-name #\g)
-                                    (set-options-generate-imports-input-file! options arg))
+                                    (%set-options-generate-imports-input-file! options arg))
                                 ((equal? previous-name "generate-imports")
-                                    (set-options-generate-imports-input-file! options arg))
+                                    (%set-options-generate-imports-input-file! options arg))
                                 (else
                                     (error "invalid operand" arg)))
                             (values options ""))
