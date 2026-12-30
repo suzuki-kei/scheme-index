@@ -14,16 +14,16 @@ DESCRIPTION
         scheme-index --list [KEYWORD]
 
 OPTIONS
+    -g [FILE], --generate-imports [FILE]
+        Scheme コードをファイルまたは標準入力から読み取り,
+        その中に含まれる識別子を使うために必要な import 文を生成します.
+
     -h, --help
         ヘルプメッセージを表示します.
 
     -l [KEYWORD], --list [KEYWORD]
         KEYWORD に部分一致する識別子の一覧を表示します.
         KEYWORD を省略した場合は全ての識別子の一覧を表示します.
-
-    -g [FILE], --generate-imports [FILE]
-        Scheme コードをファイルまたは標準入力から読み取り,
-        その中に含まれる識別子を使うために必要な import 文を生成します.
 
 EXIT STATUS
     処理に成功した場合は 0.
