@@ -5,6 +5,7 @@
     (srfi 1)
     (srfi 13)
     (srfi 28)
+    (srfi 162)
     (myapp base)
     (myapp options)
     (myapp scheme-index))
@@ -49,24 +50,32 @@
             (load-text-from-file file-path))
         (newline)))
 
-; TODO 重複を排除してから表示する
 ; TODO 完全一致したものを優先して表示する
 (define list-by-keyword
     (lambda (keyword)
-        (for-each
-            (lambda (item)
-                (display
-                    (format
-                        "~a (import ~a)~%"
-                        (scheme-library-item->name item)
-                        (scheme-library-item->library item))))
+        (define filtered-items
             (filter
                 (lambda (item)
                     (let ((name (scheme-library-item->name item)))
                         (string-contains
                             (symbol->string name)
                             keyword)))
-                (load-scheme-library-item-index)))))
+                (load-scheme-library-item-index)))
+        (define formatted-items
+            (map
+                (lambda (item)
+                    (format
+                        "~a ~a~%"
+                        (scheme-library-item->name item)
+                        (scheme-library-item->library item)))
+                filtered-items))
+        (define uniqued-items
+            (unique
+                string-comparator
+                formatted-items))
+        (for-each
+            display
+            uniqued-items)))
 
 (define generate-imports
     (lambda (input-file)
