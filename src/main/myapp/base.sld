@@ -3,6 +3,9 @@
     (export
         *root-dir*
         atom?
+        symbol<?
+        numeric-string?
+        numeric-string<?
         flatten
         unique
         alist-ref
@@ -12,10 +15,12 @@
         ; TODO read-dada-from-file, read-dada-from-port に変更する
         read-all-from-file
         read-all-from-port
+        make-record-<?
     )
 
     (import
         (scheme base)
+        (scheme char)
         (scheme file)
         (scheme process-context)
         (scheme read)
@@ -53,6 +58,26 @@
                 (and
                     (not (null? x))
                     (not (pair? x)))))
+
+        (define symbol<?
+            (lambda (symbol1 symbol2)
+                (string<?
+                    (symbol->string symbol1)
+                    (symbol->string symbol2))))
+
+        (define numeric-string?
+            (lambda (string)
+                (string-every char-numeric? string)))
+
+        (define numeric-string<?
+            (lambda (string1 string2)
+                (cond
+                    ((and (numeric-string? string1) (numeric-string? string2))
+                        (<
+                            (string->number string1)
+                            (string->number string2)))
+                    (else
+                        (string<? string1 string2)))))
 
         (define flatten
             (lambda (xs)
@@ -145,6 +170,30 @@
                                         port
                                         (cons datum datum-list)))))))
                 (accumulate port '())))
+
+        (define make-record-<?
+            (lambda (getter-less?-pairs)
+                (lambda (record1 record2)
+                    (%record-<? record1 record2 getter-less?-pairs))))
+
+        (define %record-<?
+            (lambda (record1 record2 getter-less?-pairs)
+                (cond
+                    ((null? getter-less?-pairs)
+                        #f)
+                    (else
+                        (let ((getter (caar getter-less?-pairs))
+                              (less? (cdar getter-less?-pairs)))
+                            (cond
+                                ((less? (getter record1) (getter record2))
+                                    #t)
+                                ((less? (getter record2) (getter record1))
+                                    #f)
+                                (else
+                                    (%record-<?
+                                        record1
+                                        record2
+                                        (cdr getter-less?-pairs)))))))))
 
     )
 )

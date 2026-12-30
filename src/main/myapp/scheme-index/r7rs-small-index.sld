@@ -99,7 +99,7 @@
                     (let ((library (alist-ref datum 'name cdr)))
                         (lambda (name)
                             (make-r7rs-small-library-item
-                                (format "(scheme ~a)" library)
+                                (list 'scheme library)
                                 name)))
                     (alist-ref datum 'items cdr))))
 
