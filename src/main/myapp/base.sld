@@ -9,6 +9,7 @@
         alist-refs
         load-text-from-file
         load-text-from-port
+        ; TODO read-dada-from-file, read-dada-from-port に変更する
         read-all-from-file
         read-all-from-port
     )
