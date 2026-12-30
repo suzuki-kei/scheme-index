@@ -14,6 +14,8 @@
         options->list-keyword
         options->generate-imports?
         options->generate-imports-input-file
+        options->search-library?
+        options->search-library-keyword
         options->string
         string->options
     )
@@ -39,7 +41,9 @@
                 list?
                 list-keyword
                 generate-imports?
-                generate-imports-input-file)
+                generate-imports-input-file
+                search-library?
+                search-library-keyword)
             options?
             (help?
                 options->help?
@@ -55,7 +59,13 @@
                 %set-options-generate-imports!)
             (generate-imports-input-file
                 options->generate-imports-input-file
-                %set-options-generate-imports-input-file!))
+                %set-options-generate-imports-input-file!)
+            (search-library?
+                options->search-library?
+                %set-options-search-library!)
+            (search-library-keyword
+                options->search-library-keyword
+                %set-options-search-library-keyword!))
 
         (define options->string
             (lambda (options)
@@ -67,6 +77,8 @@
                         " list-keyword:~s"
                         " generate-imports?:~s"
                         " generate-imports-input-file:~s"
+                        " search-library?:~s"
+                        " search-library-keyword:~s"
                         ">"))
                 (format
                     template
@@ -74,7 +86,9 @@
                     (options->list? options)
                     (options->list-keyword options)
                     (options->generate-imports? options)
-                    (options->generate-imports-input-file options))))
+                    (options->generate-imports-input-file options)
+                    (options->search-library? options)
+                    (options->search-library-keyword options))))
 
         ; TODO "scheme-index KEYWORD" 形式に対応する
         ; TODO error で終了せずに呼び出し元にエラー情報を返すように変更する
@@ -100,6 +114,11 @@
                                 (lambda (opt name arg options previous-name)
                                     (%set-options-generate-imports! options #t)
                                     (%set-options-generate-imports-input-file! options arg)
+                                    (values options name)))
+                            (option '(#\s "search-library") #f #t
+                                (lambda (opt name arg options previous-name)
+                                    (%set-options-search-library! options #t)
+                                    (%set-options-search-library-keyword! options arg)
                                     (values options name))))
                         ; unrecognized-option-proc
                         (lambda (opt name arg options previous-name)
@@ -115,11 +134,15 @@
                                     (%set-options-generate-imports-input-file! options arg))
                                 ((equal? previous-name "generate-imports")
                                     (%set-options-generate-imports-input-file! options arg))
+                                ((equal? previous-name #\s)
+                                    (%set-options-search-library-keyword! options arg))
+                                ((equal? previous-name "search-library")
+                                    (%set-options-search-library-keyword! options arg))
                                 (else
                                     (error "invalid operand" arg)))
                             (values options ""))
                         ; seeds
-                        (make-options #f #f #f #f #f)
+                        (make-options #f #f #f #f #f #f #f)
                         #f)
                     options)))
 

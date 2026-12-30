@@ -22,8 +22,12 @@ OPTIONS
         ヘルプメッセージを表示します.
 
     -l [KEYWORD], --list [KEYWORD]
-        KEYWORD に部分一致する識別子の一覧を表示します.
-        KEYWORD を省略した場合は全ての識別子の一覧を表示します.
+        KEYWORD が部分一致する識別子の一覧を表示します.
+        KEYWORD を省略した場合は全ての識別子を表示します.
+
+    -s [KEYWORD], --search-library [KEYWORD]
+        KEYWORD が部分一致する名前を持つライブラリの一覧を表示します.
+        KEYWORD を省略した場合は全てのライブラリを表示します.
 
 EXIT STATUS
     処理に成功した場合は 0.

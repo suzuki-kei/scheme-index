@@ -64,86 +64,7 @@
                     (scheme-library->list library1)
                     (scheme-library->list library2))))
 
-        (define scheme-library<?
-            (make-record-<? '(
-                (scheme-library->name . string<?)
-                (scheme-library->title . string<?))))
-
-        (define scheme-library->hash
-            (lambda (library)
-                (default-hash
-                    (scheme-library->list library))))
-
-        (define scheme-library->list
-            (lambda (library)
-                (list
-                    (scheme-library->name library)
-                    (scheme-library->title library))))
-
-        (define scheme-library->string
-            (lambda (library)
-                (format
-                    "#<scheme-library name:~s title:~s>"
-                    (scheme-library->name library)
-                    (scheme-library->title library))))
-
-        (define scheme-library-comparator
-            (make-comparator
-                scheme-library?
-                scheme-library=?
-                scheme-library<?
-                scheme-library->hash))
-
-        (define load-scheme-library-index
-            (lambda ()
-                (define r7rs-small-libraries
-                    (map
-                        (lambda (item)
-                            (make-scheme-library
-                                (format
-                                    "(scheme ~a)"
-                                    (r7rs-small-index:r7rs-small-library->name item))
-                                (r7rs-small-index:r7rs-small-library->title item)))
-                        (r7rs-small-index:load-r7rs-small-library-index)))
-                (define srfi-libraries
-                    (map
-                        (lambda (item)
-                            (make-scheme-library
-                                (format
-                                    "(srfi ~a)"
-                                    (srfi-index:srfi-library->number item))
-                                (srfi-index:srfi-library->title item)))
-                        (srfi-index:load-srfi-library-index)))
-                (define uniqued-libraries
-                    (unique
-                        scheme-library-comparator
-                        (append r7rs-small-libraries srfi-libraries)))
-                (define sorted-libraries
-                    (sort uniqued-libraries scheme-library<?))
-                sorted-libraries))
-
-        ;;
-        ;; Scheme ライブラリが提供する識別子を表すレコード型.
-        ;;
-        ;; Fields:
-        ;;     library: 識別子を提供しているライブラリ (例: "(srfi 1)")
-        ;;     name: 識別子の名前 (例: "iota")
-        ;;     signature: TODO
-        ;;
-        (define-record-type <scheme-library-item>
-            (make-scheme-library-item library name signature)
-            scheme-library-item?
-            (library scheme-library-item->library)
-            (name scheme-library-item->name)
-            (signature scheme-library-item->signature))
-
-        (define scheme-library-item=?
-            (lambda (item1 item2)
-                (equal?
-                    (scheme-library-item->list item1)
-                    (scheme-library-item->list item2))))
-
-        (define %scheme-library-item-library<?
+        (define %scheme-library-name<?
             (lambda (library1 library2)
                 (define r7rs?
                     (lambda (library)
@@ -184,6 +105,89 @@
                         (srfi-library<? library1 library2))
                     (else
                         (symbol<? library1 library2)))))
+
+        (define scheme-library<?
+            (make-record-<?
+                (list
+                    (cons scheme-library->name %scheme-library-name<?)
+                    (cons scheme-library->title string<?))))
+
+        (define scheme-library->hash
+            (lambda (library)
+                (default-hash
+                    (scheme-library->list library))))
+
+        (define scheme-library->list
+            (lambda (library)
+                (list
+                    (scheme-library->name library)
+                    (scheme-library->title library))))
+
+        (define scheme-library->string
+            (lambda (library)
+                (format
+                    "#<scheme-library name:~s title:~s>"
+                    (scheme-library->name library)
+                    (scheme-library->title library))))
+
+        (define scheme-library-comparator
+            (make-comparator
+                scheme-library?
+                scheme-library=?
+                scheme-library<?
+                scheme-library->hash))
+
+        (define load-scheme-library-index
+            (lambda ()
+                (define r7rs-small-libraries
+                    (map
+                        (lambda (item)
+                            (make-scheme-library
+                                (list
+                                    'scheme
+                                    (r7rs-small-index:r7rs-small-library->name item))
+                                (r7rs-small-index:r7rs-small-library->title item)))
+                        (r7rs-small-index:load-r7rs-small-library-index)))
+                (define srfi-libraries
+                    (map
+                        (lambda (item)
+                            (make-scheme-library
+                                (list
+                                    'srfi
+                                    (srfi-index:srfi-library->number item))
+                                (srfi-index:srfi-library->title item)))
+                        (srfi-index:load-srfi-library-index)))
+                (define uniqued-libraries
+                    (unique
+                        scheme-library-comparator
+                        (append r7rs-small-libraries srfi-libraries)))
+                (define sorted-libraries
+                    (sort uniqued-libraries scheme-library<?))
+                sorted-libraries))
+
+        ;;
+        ;; Scheme ライブラリが提供する識別子を表すレコード型.
+        ;;
+        ;; Fields:
+        ;;     library: 識別子を提供しているライブラリ (例: "(srfi 1)")
+        ;;     name: 識別子の名前 (例: "iota")
+        ;;     signature: TODO
+        ;;
+        (define-record-type <scheme-library-item>
+            (make-scheme-library-item library name signature)
+            scheme-library-item?
+            (library scheme-library-item->library)
+            (name scheme-library-item->name)
+            (signature scheme-library-item->signature))
+
+        (define scheme-library-item=?
+            (lambda (item1 item2)
+                (equal?
+                    (scheme-library-item->list item1)
+                    (scheme-library-item->list item2))))
+
+        (define %scheme-library-item-library<?
+            %scheme-library-name<?)
 
         (define scheme-library-item<?
             (make-record-<?

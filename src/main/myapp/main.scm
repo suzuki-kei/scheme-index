@@ -22,6 +22,9 @@
                 ((options->generate-imports? options)
                     (generate-imports
                         (options->generate-imports-input-file options)))
+                ((options->search-library? options)
+                    (search-library-by-keyword
+                        (get-search-library-keyword options)))
                 (else
                     (error "Bug"))))
         0))
@@ -34,6 +37,15 @@
 (define get-list-keyword
     (lambda (options)
         (let ((keyword (options->list-keyword options)))
+            (cond
+                ((equal? keyword #f)
+                    "")
+                (else
+                    keyword)))))
+
+(define get-search-library-keyword
+    (lambda (options)
+        (let ((keyword (options->search-library-keyword options)))
             (cond
                 ((equal? keyword #f)
                     "")
@@ -74,6 +86,28 @@
         (for-each
             display
             uniqued-items)))
+
+(define search-library-by-keyword
+    (lambda (keyword)
+        (define filtered-libraries
+            (filter
+                (lambda (library)
+                    (let ((name (scheme-library->name library)))
+                        (string-contains
+                            (format "~a" name)
+                            keyword)))
+                (load-scheme-library-index)))
+        (define formatted-libraries
+            (map
+                (lambda (library)
+                    (format
+                        "~a ~a~%"
+                        (scheme-library->name library)
+                        (scheme-library->title library)))
+                filtered-libraries))
+        (for-each
+            display
+            formatted-libraries)))
 
 (define generate-imports
     (lambda (input-file)
