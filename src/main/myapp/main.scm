@@ -46,7 +46,7 @@
 
 (define get-options
     (lambda ()
-        (string->options
+        (args->options
             (cdr (command-line)))))
 
 (define print-usage

@@ -18,7 +18,7 @@
         options->generate-imports?
         options->generate-imports-file
         options->string
-        string->options
+        args->options
     )
 
     (import
@@ -99,8 +99,8 @@
                     (options->generate-imports-file options))))
 
         ; TODO "scheme-index KEYWORD" 形式に対応する
-        (define string->options
-            (lambda (string)
+        (define args->options
+            (lambda (args)
                 (define %srfi-193-options
                     (list
                         (option '(#\h "help") #f #f
@@ -192,7 +192,7 @@
                 (receive
                     (options previous-name)
                     (args-fold
-                        string
+                        args
                         %srfi-193-options
                         unrecognized-option-proc
                         operand-proc
