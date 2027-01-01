@@ -19,6 +19,7 @@
         options->generate-imports-file
         options->string
         args->options
+        get-command-line-options
     )
 
     (import
@@ -97,6 +98,11 @@
                     (options->reverse? options)
                     (options->generate-imports? options)
                     (options->generate-imports-file options))))
+
+        (define get-command-line-options
+            (lambda ()
+                (args->options
+                    (cdr (command-line)))))
 
         ; TODO "scheme-index KEYWORD" 形式に対応する
         (define args->options

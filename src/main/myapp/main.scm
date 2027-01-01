@@ -15,7 +15,7 @@
     (lambda ()
         (receive
             (options error-message)
-            (get-options)
+            (get-command-line-options)
             (cond
                 ((equal? options #f)
                     (error error-message))
@@ -43,11 +43,6 @@
                 (else
                     (error "Bug"))))
         0))
-
-(define get-options
-    (lambda ()
-        (args->options
-            (cdr (command-line)))))
 
 (define print-usage
     (lambda ()
