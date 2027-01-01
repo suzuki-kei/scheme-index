@@ -3,6 +3,7 @@
     (scheme process-context)
     (scheme write)
     (srfi 1)
+    (srfi 8)
     (srfi 13)
     (srfi 28)
     (srfi 162)
@@ -12,19 +13,33 @@
 
 (define main
     (lambda ()
-        (let ((options (get-options)))
+        (receive
+            (options error-message)
+            (get-options)
             (cond
+                ((equal? options #f)
+                    (error error-message))
                 ((options->help? options)
                     (print-usage))
-                ((options->list? options)
-                    (list-by-keyword
-                        (get-list-keyword options)))
+                ((and (options->find? options)
+                      (options->reverse? options))
+                    (find-libraries
+                        (options->find-keyword options)))
+                ((and (options->find? options)
+                      (not (options->reverse? options)))
+                    (find-identifiers
+                        (options->find-keyword options)))
+                ((and (options->list? options)
+                      (options->reverse? options))
+                    (list-libraries
+                        (options->list-keyword options)))
+                ((and (options->list? options)
+                      (not (options->reverse? options)))
+                    (list-identifiers
+                        (options->list-keyword options)))
                 ((options->generate-imports? options)
                     (generate-imports
-                        (options->generate-imports-input-file options)))
-                ((options->search-library? options)
-                    (search-library-by-keyword
-                        (get-search-library-keyword options)))
+                        (options->generate-imports-file options)))
                 (else
                     (error "Bug"))))
         0))
@@ -34,24 +49,6 @@
         (string->options
             (cdr (command-line)))))
 
-(define get-list-keyword
-    (lambda (options)
-        (let ((keyword (options->list-keyword options)))
-            (cond
-                ((equal? keyword #f)
-                    "")
-                (else
-                    keyword)))))
-
-(define get-search-library-keyword
-    (lambda (options)
-        (let ((keyword (options->search-library-keyword options)))
-            (cond
-                ((equal? keyword #f)
-                    "")
-                (else
-                    keyword)))))
-
 (define print-usage
     (lambda ()
         (define file-path
@@ -60,14 +57,61 @@
             (load-text-from-file file-path))
         (newline)))
 
-; TODO 完全一致したものを優先して表示する
-(define list-by-keyword
+(define find-libraries
     (lambda (keyword)
+        (define exact-match? #t)
+        (search-libraries keyword exact-match?)))
+
+(define find-identifiers
+    (lambda (keyword)
+        (define exact-match? #t)
+        (search-identifiers keyword exact-match?)))
+
+(define list-libraries
+    (lambda (keyword)
+        (define exact-match? #f)
+        (search-libraries keyword exact-match?)))
+
+(define list-identifiers
+    (lambda (keyword)
+        (define exact-match? #f)
+        (search-identifiers keyword exact-match?)))
+
+; TODO 完全一致したものを優先して表示する
+(define search-libraries
+    (lambda (keyword exact-match?)
+        (define match?
+            (if exact-match? string=? string-contains))
+        (define filtered-libraries
+            (filter
+                (lambda (library)
+                    (let ((name (scheme-library->name library)))
+                        (match?
+                            (format "~a" name)
+                            keyword)))
+                (load-scheme-library-index)))
+        (define formatted-libraries
+            (map
+                (lambda (library)
+                    (format
+                        "~a ~a~%"
+                        (scheme-library->name library)
+                        (scheme-library->title library)))
+                filtered-libraries))
+        (for-each
+            display
+            formatted-libraries)))
+
+; TODO 完全一致したものを優先して表示する
+(define search-identifiers
+    (lambda (keyword exact-match?)
+        (define match?
+            (if exact-match? string=? string-contains))
         (define filtered-items
             (filter
                 (lambda (item)
                     (let ((name (scheme-library-item->name item)))
-                        (string-contains
+                        (match?
                             (symbol->string name)
                             keyword)))
                 (load-scheme-library-item-index)))
@@ -87,30 +131,8 @@
             display
             uniqued-items)))
 
-(define search-library-by-keyword
-    (lambda (keyword)
-        (define filtered-libraries
-            (filter
-                (lambda (library)
-                    (let ((name (scheme-library->name library)))
-                        (string-contains
-                            (format "~a" name)
-                            keyword)))
-                (load-scheme-library-index)))
-        (define formatted-libraries
-            (map
-                (lambda (library)
-                    (format
-                        "~a ~a~%"
-                        (scheme-library->name library)
-                        (scheme-library->title library)))
-                filtered-libraries))
-        (for-each
-            display
-            formatted-libraries)))
-
 (define generate-imports
-    (lambda (input-file)
+    (lambda (file)
         (display "generate-imports: Not implemented")
         (newline)))
 

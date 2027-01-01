@@ -2,10 +2,18 @@ NAME
     scheme-index - scheme library index
 
 SYNOPSIS
-    scheme-index [OPTION...]
+    scheme-index --help
+    scheme-index --find [--reverse] KEYWORD
+    scheme-index --list [--reverse] [KEYWORD]
+    scheme-index --generate-imports [FILE]
 
 DESCRIPTION
     Scheme の識別子から import する必要があるライブラリを検索します.
+
+    以下のオプションは動作モードを決めるものであり, 同時に指定できません:
+        --find (完全一致検索する)
+        --list (部分一致検索する)
+        --generate-imports (ライブラリを import する文を生成する)
 
     オプションが省略された場合は --list が省略されたものとして動作します.
     つまり, 以下は同じ動作をします:
@@ -14,20 +22,24 @@ DESCRIPTION
         scheme-index --list [KEYWORD]
 
 OPTIONS
+    -f NAME, --find NAME
+        完全一致検索します.
+        検索対象は --reverse オプションの項目を参照してください.
+
     -g [FILE], --generate-imports [FILE]
         Scheme コードをファイルまたは標準入力から読み取り,
-        その中に含まれる識別子を使うために必要な import 文を生成します.
+        その中に含まれる識別子を提供するライブラリを import する文を生成します.
 
     -h, --help
         ヘルプメッセージを表示します.
 
     -l [KEYWORD], --list [KEYWORD]
-        KEYWORD が部分一致する識別子の一覧を表示します.
-        KEYWORD を省略した場合は全ての識別子を表示します.
+        部分一致検索します.
+        検索対象は --reverse オプションの項目を参照してください.
 
-    -s [KEYWORD], --search-library [KEYWORD]
-        KEYWORD が部分一致する名前を持つライブラリの一覧を表示します.
-        KEYWORD を省略した場合は全てのライブラリを表示します.
+    -r, --reverse
+        指定するとライブラリを検索対象とします.
+        指定しない場合は識別子を検索対象とします.
 
 EXIT STATUS
     処理に成功した場合は 0.

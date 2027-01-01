@@ -6,7 +6,7 @@ function _scheme-index.bash_complete
     declare -r word="${COMP_WORDS[${COMP_CWORD}]}"
 
     if [[ ${COMP_CWORD} == 1 ]]; then
-        COMPREPLY=($(compgen -W '-h --help -l --list -g --generate-imports -s --search-library' -- "${word}"))
+        COMPREPLY=($(compgen -W '-h --help -f --find -l --list -r --reverse -g --generate-imports' -- "${word}"))
     fi
 }
 

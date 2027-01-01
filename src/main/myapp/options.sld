@@ -10,18 +10,20 @@
         make-options
         options?
         options->help?
+        options->find?
+        options->find-keyword
         options->list?
         options->list-keyword
+        options->reverse?
         options->generate-imports?
-        options->generate-imports-input-file
-        options->search-library?
-        options->search-library-keyword
+        options->generate-imports-file
         options->string
         string->options
     )
 
     (import
         (scheme base)
+        (srfi 1)
         (srfi 8)
         (srfi 28)
         (srfi 37)
@@ -38,34 +40,38 @@
         (define-record-type <options>
             (make-options
                 help?
+                find?
+                find-keyword
                 list?
                 list-keyword
+                reverse?
                 generate-imports?
-                generate-imports-input-file
-                search-library?
-                search-library-keyword)
+                generate-imports-file)
             options?
             (help?
                 options->help?
                 %set-options-help!)
+            (find?
+                options->find?
+                %set-options-find!)
+            (find-keyword
+                options->find-keyword
+                %set-options-find-keyword!)
             (list?
                 options->list?
                 %set-options-list!)
             (list-keyword
                 options->list-keyword
                 %set-options-list-keyword!)
+            (reverse?
+                options->reverse?
+                %set-options-reverse!)
             (generate-imports?
                 options->generate-imports?
                 %set-options-generate-imports!)
-            (generate-imports-input-file
-                options->generate-imports-input-file
-                %set-options-generate-imports-input-file!)
-            (search-library?
-                options->search-library?
-                %set-options-search-library!)
-            (search-library-keyword
-                options->search-library-keyword
-                %set-options-search-library-keyword!))
+            (generate-imports-file
+                options->generate-imports-file
+                %set-options-generate-imports-file!))
 
         (define options->string
             (lambda (options)
@@ -73,78 +79,126 @@
                     (string-append
                         "#<options"
                         " help?:~s"
+                        " find?:~s"
+                        " find-keyword:~s"
                         " list?:~s"
                         " list-keyword:~s"
+                        " reverse?:~s"
                         " generate-imports?:~s"
-                        " generate-imports-input-file:~s"
-                        " search-library?:~s"
-                        " search-library-keyword:~s"
+                        " generate-imports-file:~s"
                         ">"))
                 (format
                     template
                     (options->help? options)
+                    (options->find? options)
+                    (options->find-keyword options)
                     (options->list? options)
                     (options->list-keyword options)
+                    (options->reverse? options)
                     (options->generate-imports? options)
-                    (options->generate-imports-input-file options)
-                    (options->search-library? options)
-                    (options->search-library-keyword options))))
+                    (options->generate-imports-file options))))
 
         ; TODO "scheme-index KEYWORD" 形式に対応する
-        ; TODO error で終了せずに呼び出し元にエラー情報を返すように変更する
         (define string->options
             (lambda (string)
+                (define %srfi-193-options
+                    (list
+                        (option '(#\h "help") #f #f
+                            (lambda (opt name arg options previous-name)
+                                (%set-options-help! options #t)
+                                (values options name)))
+                        (option '(#\f "find") #t #f
+                            (lambda (opt name arg options previous-name)
+                                (%set-options-find! options #t)
+                                (if arg
+                                    (%set-options-find-keyword! options arg))
+                                (values options name)))
+                        (option '(#\l "list") #f #t
+                            (lambda (opt name arg options previous-name)
+                                (%set-options-list! options #t)
+                                (if arg
+                                    (%set-options-list-keyword! options arg))
+                                (values options name)))
+                        (option '(#\r "reverse") #f #f
+                            (lambda (opt name arg options previous-name)
+                                (%set-options-reverse! options #t)
+                                (values options name)))
+                        (option '(#\g "generate-imports") #f #t
+                            (lambda (opt name arg options previous-name)
+                                (%set-options-generate-imports! options #t)
+                                (if arg
+                                    (%set-options-generate-imports-file! options arg))
+                                (values options name)))))
+                (define unrecognized-option-proc
+                    (lambda (opt name arg options previous-name)
+                        (error "invalid option" name arg)))
+                (define operand-proc
+                    (lambda (arg options previous-name)
+                        ; "OPTION VALUE" 形式を処理する
+                        (cond
+                            ((or (equal? previous-name #\l)
+                                 (equal? previous-name "list"))
+                                (%set-options-list-keyword! options arg))
+                            ((or (equal? previous-name #\g)
+                                 (equal? previous-name "generate-imports"))
+                                (%set-options-generate-imports-file! options arg))
+                            (else
+                                (error "invalid operand" arg)))
+                        (values options "")))
+                (define initial-options
+                    (make-options
+                        ; help?
+                        #f
+                        ; find?
+                        #f
+                        ; find-keyword
+                        #f
+                        ; list?
+                        #f
+                        ; list-keyword
+                        ""
+                        ; reverse?
+                        #f
+                        ; generate-imports?
+                        #f
+                        ; generate-imports-file
+                        #f))
+                (define initial-previous-name
+                    #f)
+                (define validate
+                    (lambda (options)
+                        (define has-duplicate-exclusive-options?
+                            (>
+                                (length
+                                    (filter
+                                        (lambda (value)
+                                            (equal? value #t))
+                                        (list
+                                            (options->find? options)
+                                            (options->list? options)
+                                            (options->generate-imports? options))))
+                                1))
+                        (define has-required-option-values?
+                            (not
+                                (and (options->find? options)
+                                     (equal? (options->find-keyword options) #f))))
+                        (cond
+                            (has-duplicate-exclusive-options?
+                                (values #f "--find, --list, --generate-imports はいずれか 1 つしか指定できません"))
+                            ((not has-required-option-values?)
+                                (values #f "--find の値を指定してください"))
+                            (else
+                                (values options #f)))))
                 (receive
                     (options previous-name)
                     (args-fold
-                        ; args
                         string
-                        ; options
-                        (list
-                            (option '(#\h "help") #f #f
-                                (lambda (opt name arg options previous-name)
-                                    (%set-options-help! options #t)
-                                    (values options name)))
-                            (option '(#\l "list") #f #t
-                                (lambda (opt name arg options previous-name)
-                                    (%set-options-list! options #t)
-                                    (%set-options-list-keyword! options arg)
-                                    (values options name)))
-                            (option '(#\g "generate-imports") #f #t
-                                (lambda (opt name arg options previous-name)
-                                    (%set-options-generate-imports! options #t)
-                                    (%set-options-generate-imports-input-file! options arg)
-                                    (values options name)))
-                            (option '(#\s "search-library") #f #t
-                                (lambda (opt name arg options previous-name)
-                                    (%set-options-search-library! options #t)
-                                    (%set-options-search-library-keyword! options arg)
-                                    (values options name))))
-                        ; unrecognized-option-proc
-                        (lambda (opt name arg options previous-name)
-                            (error "invalid option" name arg))
-                        ; operand-proc
-                        (lambda (arg options previous-name)
-                            (cond
-                                ((equal? previous-name #\l)
-                                    (%set-options-list-keyword! options arg))
-                                ((equal? previous-name "list")
-                                    (%set-options-list-keyword! options arg))
-                                ((equal? previous-name #\g)
-                                    (%set-options-generate-imports-input-file! options arg))
-                                ((equal? previous-name "generate-imports")
-                                    (%set-options-generate-imports-input-file! options arg))
-                                ((equal? previous-name #\s)
-                                    (%set-options-search-library-keyword! options arg))
-                                ((equal? previous-name "search-library")
-                                    (%set-options-search-library-keyword! options arg))
-                                (else
-                                    (error "invalid operand" arg)))
-                            (values options ""))
-                        ; seeds
-                        (make-options #f #f #f #f #f #f #f)
-                        #f)
-                    options)))
+                        %srfi-193-options
+                        unrecognized-option-proc
+                        operand-proc
+                        initial-options
+                        initial-previous-name)
+                    (validate options))))
 
     )
 )
